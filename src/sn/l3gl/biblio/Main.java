@@ -1,6 +1,8 @@
 package sn.l3gl.biblio;
 
 import java.time.LocalDate;
+
+import sn.l3gl.biblio.exception.EmpruntImpossibleException;
 import sn.l3gl.biblio.modele.Adherent;
 import sn.l3gl.biblio.modele.Etudiant;
 import sn.l3gl.biblio.modele.Emprunt;
@@ -99,6 +101,15 @@ public class Main {
                 .count();
 
         System.out.println("Documents empruntables : " + nb);
+
+        EmpruntImpossibleException exception =
+                new EmpruntImpossibleException(
+                        EmpruntImpossibleException.Motif.QUOTA_ATTEINT,
+                        "L'étudiant a atteint son quota d'emprunts."
+                );
+
+        System.out.println("Motif : " + exception.getMotif());
+        System.out.println("Message : " + exception.getMessage());
 
     }
 

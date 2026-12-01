@@ -8,34 +8,26 @@ import sn.l3gl.biblio.exception.DonneeInvalideException;
 
 public abstract class Document implements Comparable<Document> {
 
-    // Attributs
     private final String code;
     private String titre;
     private int annee;
     private final int nbExemplaires;
     private int exemplairesDisponibles;
 
-    // Constructeur
+    // 2. Constructeur
     protected Document(String code, String titre, int annee, int nbExemplaires) {
 
-        // Vérifier le code
         if (code == null || code.trim().isEmpty()) {
-            throw new DonneeInvalideException(
-                    "Le code du document est obligatoire."
-            );
+            throw new DonneeInvalideException("Le code du document est obligatoire.");
         }
 
-        // Vérifier le nombre d'exemplaires
         if (nbExemplaires < 1) {
             throw new DonneeInvalideException(
-                    "Un document doit avoir au moins un exemplaire."
+                    "Le nombre d'exemplaires doit être au moins égal à 1."
             );
         }
 
-        // Enregistrer le code proprement
         this.code = code.trim().toUpperCase();
-
-        // Initialiser les autres attributs
         setTitre(titre);
         setAnnee(annee);
 
@@ -43,39 +35,37 @@ public abstract class Document implements Comparable<Document> {
         this.exemplairesDisponibles = nbExemplaires;
     }
 
-    // Méthodes abstraites
+    // 3. Méthodes abstraites
     public abstract String getType();
 
     public abstract String getDescription();
 
-    // Vérifier la disponibilité
+    // 4. Gestion de la disponibilité
     public boolean estDisponible() {
         return exemplairesDisponibles > 0;
     }
 
-    // Sortir un exemplaire
     public void sortirExemplaire() {
         if (!estDisponible()) {
-            throw new DonneeInvalideException(
-                    "Aucun exemplaire disponible pour ce document."
+            throw new IllegalStateException(
+                    "Aucun exemplaire disponible."
             );
         }
 
         exemplairesDisponibles--;
     }
 
-    // Rentrer un exemplaire
     public void rentrerExemplaire() {
         if (exemplairesDisponibles >= nbExemplaires) {
-            throw new DonneeInvalideException(
-                    "Tous les exemplaires sont déjà disponibles."
+            throw new IllegalStateException(
+                    "Tous les exemplaires sont déjà rentrés."
             );
         }
 
         exemplairesDisponibles++;
     }
 
-    // Getters
+    // 5. Getters
     public String getCode() {
         return code;
     }
@@ -96,11 +86,11 @@ public abstract class Document implements Comparable<Document> {
         return exemplairesDisponibles;
     }
 
-    // Setters avec validation
+    // 6. Setters avec validation
     public final void setTitre(String titre) {
         if (titre == null || titre.trim().isEmpty()) {
             throw new DonneeInvalideException(
-                    "Le titre du document est obligatoire."
+                    "Le titre est obligatoire."
             );
         }
 
@@ -108,35 +98,39 @@ public abstract class Document implements Comparable<Document> {
     }
 
     public final void setAnnee(int annee) {
-        if (annee < 1450 || annee > Year.now().getValue()) {
+        int anneeCourante = Year.now().getValue();
+
+        if (annee < 1450 || annee > anneeCourante) {
             throw new DonneeInvalideException(
                     "L'année doit être comprise entre 1450 et "
-                            + Year.now().getValue() + "."
+                            + anneeCourante + "."
             );
         }
 
         this.annee = annee;
     }
 
-    public void setExemplairesDisponibles(int exemplairesDisponibles) {
-        if (exemplairesDisponibles < 0 ||
-                exemplairesDisponibles > nbExemplaires) {
-
+    /**
+     * Permet au DAO de restaurer l'état d'un document
+     * récupéré depuis la base de données.
+     */
+    public void setExemplairesDisponibles(int disponibles) {
+        if (disponibles < 0 || disponibles > nbExemplaires) {
             throw new DonneeInvalideException(
                     "Le nombre d'exemplaires disponibles est invalide."
             );
         }
 
-        this.exemplairesDisponibles = exemplairesDisponibles;
+        this.exemplairesDisponibles = disponibles;
     }
 
-    // Comparaison de deux documents selon leur code
+    // 7. Comparaison des documents selon leur code
     @Override
     public int compareTo(Document autre) {
         return this.code.compareTo(autre.code);
     }
 
-    // Vérifier l'égalité selon le code
+    // 8. Égalité basée uniquement sur le code
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -149,16 +143,15 @@ public abstract class Document implements Comparable<Document> {
 
         Document autre = (Document) obj;
 
-        return Objects.equals(this.code, autre.code);
+        return code.equals(autre.code);
     }
 
-    // Calculer le hashCode selon le code
     @Override
     public int hashCode() {
         return Objects.hash(code);
     }
 
-    // Représentation textuelle
+    // 9. Représentation textuelle
     @Override
     public String toString() {
         return String.format(

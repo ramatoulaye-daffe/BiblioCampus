@@ -1,34 +1,55 @@
-package sn.l3gl.biblio;
 
+import java.time.LocalDate;
 import sn.l3gl.biblio.modele.Adherent;
 import sn.l3gl.biblio.modele.Etudiant;
-import sn.l3gl.biblio.modele.Enseignant;
+import sn.l3gl.biblio.modele.Emprunt;
+import sn.l3gl.biblio.modele.Livre;
 
-    public class Main {
+public class Main {
 
-        public static void main(String[] args) {
+    public static void main(String[] args) {
 
-            Adherent etudiant = new Etudiant(
-                    "E001", "Diop", "Awa",
-                    "awa.diop@example.com", "L3"
-            );
+        Adherent etudiant = new Etudiant(
+                "E001", "Diop", "Awa",
+                "awa.diop@example.com", "L3"
+        );
 
-            Adherent enseignant = new Enseignant(
-                    "P001", "Fall", "Mamadou",
-                    "mamadou.fall@example.com", "Informatique"
-            );
+        Livre livre = new Livre(
+                "L001",
+                "Clean Code",
+                2008,
+                3,
+                "Robert C. Martin",
+                "9780132350884"
+        );
 
-            System.out.println("=== ADHERENTS ===");
+        Emprunt emprunt = new Emprunt(
+                etudiant,
+                livre,
+                LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 10)
+        );
 
-            System.out.println(etudiant.getNomComplet());
-            System.out.println("Type : " + etudiant.getType());
-            System.out.println("Quota : " + etudiant.getQuota());
+        System.out.println("=== TEST EMPRUNT ===");
 
-            System.out.println();
+        System.out.println("Adhérent : " +
+                emprunt.getAdherent().getNomComplet());
 
-            System.out.println(enseignant.getNomComplet());
-            System.out.println("Type : " + enseignant.getType());
-            System.out.println("Quota : " + enseignant.getQuota());
-        }
+        System.out.println("Document : " +
+                emprunt.getDocument().getTitre());
+
+        System.out.println("En cours : " +
+                emprunt.estEnCours());
+
+        System.out.println("En retard au 15/12 : " +
+                emprunt.estEnRetard(LocalDate.of(2026, 12, 15)));
+
+        System.out.println("Jours de retard : " +
+                emprunt.joursDeRetard(LocalDate.of(2026, 12, 15)));
+
+        emprunt.marquerRetour(LocalDate.of(2026, 12, 15));
+
+        System.out.println("En cours après retour : " +
+                emprunt.estEnCours());
     }
-
+}

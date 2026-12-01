@@ -1,7 +1,34 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-void main() {
+package sn.l3gl.biblio;
 
-    System.out.println("Java fonctionne correctement !");
-    System.out.println("Version : " + System.getProperty("java.version"));
-}
+import sn.l3gl.biblio.modele.Adherent;
+import sn.l3gl.biblio.modele.Etudiant;
+import sn.l3gl.biblio.modele.Enseignant;
+
+    public class Main {
+
+        public static void main(String[] args) {
+
+            Adherent etudiant = new Etudiant(
+                    "E001", "Diop", "Awa",
+                    "awa.diop@example.com", "L3"
+            );
+
+            Adherent enseignant = new Enseignant(
+                    "P001", "Fall", "Mamadou",
+                    "mamadou.fall@example.com", "Informatique"
+            );
+
+            System.out.println("=== ADHERENTS ===");
+
+            System.out.println(etudiant.getNomComplet());
+            System.out.println("Type : " + etudiant.getType());
+            System.out.println("Quota : " + etudiant.getQuota());
+
+            System.out.println();
+
+            System.out.println(enseignant.getNomComplet());
+            System.out.println("Type : " + enseignant.getType());
+            System.out.println("Quota : " + enseignant.getQuota());
+        }
+    }
+

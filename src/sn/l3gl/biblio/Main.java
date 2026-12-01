@@ -1,9 +1,18 @@
+package sn.l3gl.biblio;
 
 import java.time.LocalDate;
 import sn.l3gl.biblio.modele.Adherent;
 import sn.l3gl.biblio.modele.Etudiant;
 import sn.l3gl.biblio.modele.Emprunt;
 import sn.l3gl.biblio.modele.Livre;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import sn.l3gl.biblio.modele.Document;
+import sn.l3gl.biblio.modele.Memoire;
+import sn.l3gl.biblio.modele.Revue;
+import sn.l3gl.biblio.modele.Empruntable;
 
 public class Main {
 
@@ -49,7 +58,49 @@ public class Main {
 
         emprunt.marquerRetour(LocalDate.of(2026, 12, 15));
 
-        System.out.println("En cours après retour : " +
-                emprunt.estEnCours());
+        System.out.println("En cours après retour : " + emprunt.estEnCours());
+
+
+        List<Document> fonds = new ArrayList<>();
+
+        fonds.add(new Livre(
+                "L001",
+                "Clean Code",
+                2008,
+                3,
+                "Robert C. Martin",
+                "9780132350884"
+        ));
+
+        fonds.add(new Memoire(
+                "M001",
+                "Gestion des bibliothèques",
+                2025,
+                "Moustapha Gueye",
+                "Génie Logiciel"
+        ));
+
+        fonds.add(new Revue(
+                "R001",
+                "Informatique Magazine",
+                2024,
+                2,
+                11
+        ));
+
+        System.out.println("=== FONDS DOCUMENTAIRE ===");
+
+        for (Document d : fonds) {
+            System.out.println(d.getType() + " : " + d.getDescription());
+        }
+
+        long nb = fonds.stream()
+                .filter(d -> d instanceof Empruntable)
+                .count();
+
+        System.out.println("Documents empruntables : " + nb);
+
     }
+
+
 }

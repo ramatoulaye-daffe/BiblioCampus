@@ -64,9 +64,37 @@ public class TestDocumentDaoJdbc {
                 () -> System.out.println("Document introuvable.")
         );
 
-// Nettoyage du test
-        dao.supprimer("L999");
+        // Nettoyage du test
+                dao.supprimer("L999");
 
-        System.out.println("Livre de test supprimé.");
+                System.out.println("Livre de test supprimé.");
+
+        // 6. Tester la modification d'un document
+        System.out.println("\n=== TEST MODIFICATION ===");
+
+        Document livre = dao.trouverParId("L001").orElseThrow();
+
+        livre.setTitre("Clean Code - Edition modifiée");
+
+        boolean modifie = dao.modifier(livre);
+
+        if (modifie) {
+            System.out.println("Document modifié avec succès !");
+        } else {
+            System.out.println("Aucune modification effectuée.");
+        }
+
+        dao.trouverParId("L001").ifPresent(
+                document -> System.out.println(document.getTitre())
+        );
+
+        // Restaurer le titre original
+        Document livreOriginal = dao.trouverParId("L001").orElseThrow();
+
+        livreOriginal.setTitre("Clean Code");
+
+        dao.modifier(livreOriginal);
+
+        System.out.println("Titre original restauré.");
     }
 }

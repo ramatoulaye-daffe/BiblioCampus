@@ -10,6 +10,7 @@ import sn.l3gl.biblio.modele.Livre;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 import sn.l3gl.biblio.modele.Document;
 import sn.l3gl.biblio.modele.Memoire;
@@ -111,6 +112,11 @@ public class Main {
         System.out.println("Motif : " + exception.getMotif());
         System.out.println("Message : " + exception.getMessage());
 
+        Properties config = ConnexionMySql.depuisFichier();
+
+        System.out.println("URL : " + config.getProperty("db.url"));
+        System.out.println("Utilisateur : " + config.getProperty("db.user"));
+        System.out.println("Mot de passe : " + config.getProperty("db.password"));
     }
 
 

@@ -1,6 +1,3 @@
-
-package sn.l3gl.biblio;
-
 import sn.l3gl.biblio.exception.DonneeInvalideException;
 
 public class Propagation {

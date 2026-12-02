@@ -10,16 +10,31 @@ import sn.l3gl.biblio.modele.Livre;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 
 import sn.l3gl.biblio.modele.Document;
 import sn.l3gl.biblio.modele.Memoire;
 import sn.l3gl.biblio.modele.Revue;
 import sn.l3gl.biblio.modele.Empruntable;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import sn.l3gl.biblio.dao.jdbc.ConnexionMySql;
+
 public class Main {
 
     public static void main(String[] args) {
+
+        try {
+            ConnexionMySql fournisseur = ConnexionMySql.depuisFichier();
+
+            try (Connection connexion = fournisseur.getConnexion()) {
+                System.out.println("Connexion MySQL réussie !");
+                System.out.println("Base : " + connexion.getCatalog());
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Erreur de connexion : " + e.getMessage());
+        }
 
         Adherent etudiant = new Etudiant(
                 "E001", "Diop", "Awa",
@@ -112,11 +127,6 @@ public class Main {
         System.out.println("Motif : " + exception.getMotif());
         System.out.println("Message : " + exception.getMessage());
 
-        Properties config = ConnexionMySql.depuisFichier();
-
-        System.out.println("URL : " + config.getProperty("db.url"));
-        System.out.println("Utilisateur : " + config.getProperty("db.user"));
-        System.out.println("Mot de passe : " + config.getProperty("db.password"));
     }
 
 

@@ -47,6 +47,22 @@ public class Emprunt {
         return id;
     }
 
+    public void attribuerId(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException(
+                    "L'identifiant doit être positif."
+            );
+        }
+
+        if (this.id != null) {
+            throw new IllegalStateException(
+                    "L'identifiant est déjà attribué."
+            );
+        }
+
+        this.id = id;
+    }
+
     public Adherent getAdherent() {
         return adherent;
     }

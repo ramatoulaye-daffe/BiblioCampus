@@ -110,10 +110,6 @@ public abstract class Document implements Comparable<Document> {
         this.annee = annee;
     }
 
-    /**
-     * Permet au DAO de restaurer l'état d'un document
-     * récupéré depuis la base de données.
-     */
     public void setExemplairesDisponibles(int disponibles) {
         if (disponibles < 0 || disponibles > nbExemplaires) {
             throw new DonneeInvalideException(

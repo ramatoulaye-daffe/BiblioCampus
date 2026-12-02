@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import sn.l3gl.biblio.modele.AvecAuteur;
 import java.util.TreeSet;
 import java.util.SortedSet;
+import java.util.Locale;
 
 public class Catalogue {
 
@@ -78,11 +79,13 @@ public class Catalogue {
     }
 
     public List<Document> rechercher(String motCle) {
-        String recherche = motCle.toLowerCase();
+        String recherche = motCle.toLowerCase(Locale.ROOT);
 
         return documents.values()
                 .stream()
-                .filter(d -> d.getTitre().toLowerCase().contains(recherche))
+                .filter(d -> d.getTitre()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(recherche))
                 .toList();
     }
 

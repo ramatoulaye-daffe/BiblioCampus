@@ -1,5 +1,6 @@
 package sn.l3gl.biblio.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class Regles {
@@ -16,5 +17,14 @@ public final class Regles {
                 new RegleQuota(),
                 new RegleDisponibilite()
         );
+    }
+
+    public static List<RegleEmprunt> avecAccesMemoires() {
+
+        List<RegleEmprunt> regles = new ArrayList<>(standard());
+
+        regles.add(new RegleAccesMemoires());
+
+        return List.copyOf(regles);
     }
 }

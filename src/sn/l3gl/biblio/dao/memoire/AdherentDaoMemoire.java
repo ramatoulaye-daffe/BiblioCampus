@@ -10,10 +10,46 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
+import sn.l3gl.biblio.modele.Etudiant;
+import sn.l3gl.biblio.modele.Enseignant;
+
 public class AdherentDaoMemoire implements AdherentDao {
 
     // TreeMap conserve les adhérents dans l'ordre des matricules
     private final Map<String, Adherent> adherents = new TreeMap<>();
+
+    public AdherentDaoMemoire() {
+
+        ajouter(new Etudiant(
+                "E001", "Diop", "Awa",
+                "awa.diop@etu.campus.sn", "L3"
+        ));
+
+        ajouter(new Etudiant(
+                "E002", "Ndiaye", "Moussa",
+                "moussa.ndiaye@etu.campus.sn", "L3"
+        ));
+
+        ajouter(new Etudiant(
+                "E003", "Fall", "Fatou",
+                "fatou.fall@etu.campus.sn", "M1"
+        ));
+
+        ajouter(new Etudiant(
+                "E004", "Sow", "Ibrahima",
+                "ibrahima.sow@etu.campus.sn", "L2"
+        ));
+
+        ajouter(new Enseignant(
+                "P001", "Sarr", "Mamadou",
+                "mamadou.sarr@campus.sn", "Génie Logiciel"
+        ));
+
+        ajouter(new Enseignant(
+                "P002", "Ba", "Aïssatou",
+                "aissatou.ba@campus.sn", "Réseaux et Télécoms"
+        ));
+    }
 
     @Override
     public void ajouter(Adherent adherent) {

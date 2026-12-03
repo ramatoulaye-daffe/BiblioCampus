@@ -135,7 +135,6 @@ public class EmpruntService {
                 return penalite;
     }
 
-
     public List<Emprunt> empruntsEnRetard() {
 
         LocalDate date = LocalDate.now(clock);
@@ -152,14 +151,11 @@ public class EmpruntService {
                 .toList();
     }
 
-
     public long penaliteEstimee(Emprunt emprunt) {
 
         LocalDate date = LocalDate.now(clock);
 
         return politiquePenalite.calculer(emprunt, date);
     }
-
-
 
 }

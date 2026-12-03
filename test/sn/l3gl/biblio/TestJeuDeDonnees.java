@@ -9,7 +9,10 @@ public class TestJeuDeDonnees {
 
         DocumentDaoMemoire documents = new DocumentDaoMemoire();
         AdherentDaoMemoire adherents = new AdherentDaoMemoire();
-        EmpruntDaoMemoire emprunts = new EmpruntDaoMemoire(documents);
+        EmpruntDaoMemoire emprunts = new EmpruntDaoMemoire(
+                documents,
+                adherents
+        );
 
         // Charger les données initiales
         JeuDeDonnees.remplir(documents, adherents, emprunts);

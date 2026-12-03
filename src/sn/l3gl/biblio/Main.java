@@ -1,134 +1,130 @@
 package sn.l3gl.biblio;
 
+import sn.l3gl.biblio.dao.AdherentDao;
+import sn.l3gl.biblio.dao.DocumentDao;
+import sn.l3gl.biblio.dao.EmpruntDao;
+
+import sn.l3gl.biblio.dao.jdbc.AdherentDaoJdbc;
+import sn.l3gl.biblio.dao.jdbc.DocumentDaoJdbc;
+import sn.l3gl.biblio.dao.jdbc.EmpruntDaoJdbc;
+
+import sn.l3gl.biblio.dao.memoire.AdherentDaoMemoire;
+import sn.l3gl.biblio.dao.memoire.DocumentDaoMemoire;
+import sn.l3gl.biblio.dao.memoire.EmpruntDaoMemoire;
+
+import sn.l3gl.biblio.service.EmpruntService;
+import sn.l3gl.biblio.service.StatistiquesService;
+import sn.l3gl.biblio.service.Scenario;
+import sn.l3gl.biblio.service.AffichageConsole;
+
+import sn.l3gl.biblio.service.Regles;
+import sn.l3gl.biblio.service.PolitiquePenalite;
+import sn.l3gl.biblio.service.PenaliteJournaliere;
+import sn.l3gl.biblio.service.PenalitePlafonnee;
+
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
-import sn.l3gl.biblio.exception.EmpruntImpossibleException;
-import sn.l3gl.biblio.modele.Adherent;
-import sn.l3gl.biblio.modele.Etudiant;
-import sn.l3gl.biblio.modele.Emprunt;
-import sn.l3gl.biblio.modele.Livre;
+import java.util.Arrays;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import sn.l3gl.biblio.modele.Document;
-import sn.l3gl.biblio.modele.Memoire;
-import sn.l3gl.biblio.modele.Revue;
-import sn.l3gl.biblio.modele.Empruntable;
-
-import java.sql.Connection;
-import java.sql.SQLException;
-
+import sn.l3gl.biblio.dao.jdbc.FournisseurConnexion;
 import sn.l3gl.biblio.dao.jdbc.ConnexionMySql;
+
+import sn.l3gl.biblio.exception.DaoException;
 
 public class Main {
 
     public static void main(String[] args) {
 
         try {
-            ConnexionMySql fournisseur = ConnexionMySql.depuisFichier();
 
-            try (Connection connexion = fournisseur.getConnexion()) {
-                System.out.println("Connexion MySQL réussie !");
-                System.out.println("Base : " + connexion.getCatalog());
+            boolean modeMemoire = Arrays.asList(args).contains("--memoire");
+
+            LocalDate date = LocalDate.now();
+
+            for (String arg : args) {
+                if (arg.startsWith("--date=")) {
+                    date = LocalDate.parse(arg.substring(7));
+                }
             }
 
-        } catch (SQLException e) {
-            System.out.println("Erreur de connexion : " + e.getMessage());
-        }
+            Clock horloge = Clock.fixed(
+                    date.atStartOfDay(ZoneId.systemDefault()).toInstant(),
+                    ZoneId.systemDefault()
+            );
 
-        Adherent etudiant = new Etudiant(
-                "E001", "Diop", "Awa",
-                "awa.diop@example.com", "L3"
-        );
+            System.out.println("Mode : "
+                    + (modeMemoire ? "MÉMOIRE" : "MYSQL"));
 
-        Livre livre = new Livre(
-                "L001",
-                "Clean Code",
-                2008,
-                3,
-                "Robert C. Martin",
-                "9780132350884"
-        );
+            System.out.println("Date : " + date);
 
-        Emprunt emprunt = new Emprunt(
-                etudiant,
-                livre,
-                LocalDate.of(2026, 12, 1),
-                LocalDate.of(2026, 12, 10)
-        );
+            AdherentDao adherents;
+            DocumentDao documents;
+            EmpruntDao emprunts;
 
-        System.out.println("=== TEST EMPRUNT ===");
+            if (modeMemoire) {
 
-        System.out.println("Adhérent : " +
-                emprunt.getAdherent().getNomComplet());
+                AdherentDaoMemoire adherentsMemoire = new AdherentDaoMemoire();
+                DocumentDaoMemoire documentsMemoire = new DocumentDaoMemoire();
 
-        System.out.println("Document : " +
-                emprunt.getDocument().getTitre());
+                adherents = adherentsMemoire;
+                documents = documentsMemoire;
 
-        System.out.println("En cours : " +
-                emprunt.estEnCours());
-
-        System.out.println("En retard au 15/12 : " +
-                emprunt.estEnRetard(LocalDate.of(2026, 12, 15)));
-
-        System.out.println("Jours de retard : " +
-                emprunt.joursDeRetard(LocalDate.of(2026, 12, 15)));
-
-        emprunt.marquerRetour(LocalDate.of(2026, 12, 15));
-
-        System.out.println("En cours après retour : " + emprunt.estEnCours());
-
-
-        List<Document> fonds = new ArrayList<>();
-
-        fonds.add(new Livre(
-                "L001",
-                "Clean Code",
-                2008,
-                3,
-                "Robert C. Martin",
-                "9780132350884"
-        ));
-
-        fonds.add(new Memoire(
-                "M001",
-                "Gestion des bibliothèques",
-                2025,
-                "Moustapha Gueye",
-                "Génie Logiciel"
-        ));
-
-        fonds.add(new Revue(
-                "R001",
-                "Informatique Magazine",
-                2024,
-                2,
-                11
-        ));
-
-        System.out.println("=== FONDS DOCUMENTAIRE ===");
-
-        for (Document d : fonds) {
-            System.out.println(d.getType() + " : " + d.getDescription());
-        }
-
-        long nb = fonds.stream()
-                .filter(d -> d instanceof Empruntable)
-                .count();
-
-        System.out.println("Documents empruntables : " + nb);
-
-        EmpruntImpossibleException exception =
-                new EmpruntImpossibleException(
-                        EmpruntImpossibleException.Motif.QUOTA_ATTEINT,
-                        "L'étudiant a atteint son quota d'emprunts."
+                emprunts = new EmpruntDaoMemoire(
+                        documentsMemoire,
+                        adherentsMemoire
                 );
 
-        System.out.println("Motif : " + exception.getMotif());
-        System.out.println("Message : " + exception.getMessage());
+            }else {
+
+                FournisseurConnexion fournisseur =
+                        ConnexionMySql.depuisFichier();
+
+                adherents = new AdherentDaoJdbc(fournisseur);
+                documents = new DocumentDaoJdbc(fournisseur);
+                emprunts = new EmpruntDaoJdbc(fournisseur);
+            }
+
+            PolitiquePenalite penalite = new PenalitePlafonnee(
+                    new PenaliteJournaliere(),
+                    5_000
+            );
+
+            EmpruntService service = new EmpruntService(
+                    adherents,
+                    documents,
+                    emprunts,
+                    Regles.standard(),
+                    penalite,
+                    horloge
+            );
+
+            StatistiquesService stats = new StatistiquesService(emprunts);
+
+            Scenario scenario = new Scenario(
+                    service,
+                    stats,
+                    documents,
+                    new AffichageConsole(System.out)
+            );
+
+            if (modeMemoire) {
+                scenario.executer(date);
+            } else {
+                System.out.println("Mode MySQL : connexion à la base réussie.");
+                System.out.println("Aucune opération de démonstration exécutée.");
+            }
+
+        } catch (DaoException e) {
+            System.err.println("Erreur d'accès aux données : " + e.getMessage());
+
+            if (e.getCause() != null) {
+                System.err.println("Cause : " + e.getCause().getMessage());
+            }
+        }
+
 
     }
-
 
 }

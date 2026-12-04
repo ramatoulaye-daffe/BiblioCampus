@@ -109,12 +109,7 @@ public class Main {
                     new AffichageConsole(System.out)
             );
 
-            if (modeMemoire) {
-                scenario.executer(date);
-            } else {
-                System.out.println("Mode MySQL : connexion à la base réussie.");
-                System.out.println("Aucune opération de démonstration exécutée.");
-            }
+            scenario.executer(date);
 
         } catch (DaoException e) {
             System.err.println("Erreur d'accès aux données : " + e.getMessage());

@@ -167,4 +167,5 @@ public class EmpruntDaoMemoire implements EmpruntDao {
     public List<Emprunt> trouverTous() {
         return new ArrayList<>(emprunts);
     }
+
 }

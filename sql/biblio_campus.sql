@@ -1,8 +1,12 @@
 SET NAMES utf8mb4;
 
-DROP DATABASE IF EXISTS biblio_campus;
-CREATE DATABASE biblio_campus CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE biblio_campus;
+SET NAMES utf8mb4;
+
+CREATE DATABASE IF NOT EXISTS biblio_campus_test
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE biblio_campus_test;
 
 CREATE TABLE adherent (
                           matricule    VARCHAR(10)  NOT NULL PRIMARY KEY,
